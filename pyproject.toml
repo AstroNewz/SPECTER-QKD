@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "specter-qkd"
 version = "0.1.0"
-description = "Seeded quantum channel and physical-layer anomaly benchmark"
+description = "Optical QKD simulation, attack fingerprinting, and QRNG verification"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

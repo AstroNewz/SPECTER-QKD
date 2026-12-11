@@ -1,4 +1,4 @@
-"""Run the seeded SPECTER-QKD benchmark."""
+"""Run the fiber and QRNG benchmark."""
 
 import argparse
 from pathlib import Path
@@ -22,9 +22,9 @@ def main() -> None:
                                      args.qrng_bits, args.qrng_streams)
     except ValueError as error:
         parser.error(str(error))
-    print(f"Running seed {settings.seed} across fiber distances 10–100 km.", flush=True)
     summary = run_benchmark(settings, args.results_dir)
-    print(f"Saved {summary['qkd']['test_runs_per_protocol']} runs per protocol to {args.results_dir}.")
+    runs = summary["qkd"]["test_runs_per_protocol"]
+    print(f"Seed {settings.seed} saved {runs} runs per protocol to {args.results_dir}.")
 
 
 if __name__ == "__main__":

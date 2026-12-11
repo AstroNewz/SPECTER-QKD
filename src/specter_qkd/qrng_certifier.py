@@ -1,5 +1,3 @@
-"""Seeded QRNG models and four tests from NIST SP 800-22 Rev. 1a."""
-
 from dataclasses import dataclass
 from math import erfc, log, log2, sqrt
 
@@ -10,22 +8,22 @@ from scipy.special import betaincinv, gammaincc
 
 
 def hadamard_bits(count: int, rng: Generator) -> NDArray[np.uint8]:
-    """Sample the Born probabilities of H|0> measured in Z."""
+    """Z measurement of H|0>."""
     return (rng.random(count) < 0.5).astype(np.uint8)
 
 
 def vacuum_bits(count: int, rng: Generator, *, threshold: float = 0.0) -> NDArray[np.uint8]:
-    """Digitize Gaussian vacuum quadratures in units of standard deviation."""
+    """Threshold in units of quadrature standard deviation."""
     if not np.isfinite(threshold):
         raise ValueError("digitizer threshold must be finite")
     return (rng.standard_normal(count) > threshold).astype(np.uint8)
 
 
 def lcg_low_bits(count: int, seed: int) -> NDArray[np.uint8]:
-    """Low-bit control for the LCG with multiplier 1103515245 and increment 12345."""
+    """Low bit of the LCG (a=1103515245, c=12345)."""
     if count < 0:
         raise ValueError("bit count must be nonnegative")
-    # Both constants are odd, so every update reverses the low bit.
+    # odd multiplier and increment give a period-two low bit
     return ((np.arange(count) + (seed + 1) % 2) % 2).astype(np.uint8)
 
 
@@ -46,7 +44,7 @@ def _iid_bound(size: int, ones: int, confidence: float) -> float:
 
 
 def min_entropy_bound(bits: ArrayLike, confidence: float = 0.99) -> float:
-    """Lower IID bit min-entropy bound from an exact binomial interval."""
+    """IID min-entropy lower bound via Clopper-Pearson."""
     sequence = _binary(bits)
     return _iid_bound(sequence.size, int(sequence.sum()), confidence)
 
@@ -103,7 +101,7 @@ class StreamReport:
 def assess_stream(
     bits: ArrayLike, *, alpha: float = 0.01, pattern_length: int = 2, confidence: float = 0.99,
 ) -> StreamReport:
-    """Evaluate one binary stream. The DFT uses its even-length prefix."""
+    """SP 800-22 tests with the DFT on the even-length prefix."""
     sequence = _binary(bits)
     size = sequence.size
     if size < 1000:
@@ -138,7 +136,6 @@ class BatchTest:
 
 
 def assess_batch(p_values: ArrayLike, alpha: float = 0.01) -> BatchTest:
-    """Summarize per-test pass rates and ten-bin p-value uniformity."""
     values = np.asarray(p_values, dtype=float)
     if values.ndim != 1 or not values.size or not np.all((values >= 0) & (values <= 1)):
         raise ValueError("expected a nonempty vector of p-values in [0, 1]")

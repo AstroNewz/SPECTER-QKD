@@ -1,5 +1,3 @@
-"""Completed-window telemetry and gradient-boosted regime scores."""
-
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -55,7 +53,6 @@ def measure_window(
     trace: BB84Trace, start: int = 0, stop: int | None = None, *,
     decoys: DecoySettings = DecoySettings(),
 ) -> Window:
-    """Use detections, public settings and disclosed calibration bits."""
     if stop is None:
         stop = trace.bob_bit.size
     if not 0 <= start < stop <= trace.bob_bit.size:
@@ -95,7 +92,7 @@ def extract_windows(
 
 
 def feature_matrix(windows: Sequence[Window]) -> NDArray[np.float64]:
-    """Build features for one run with a causal history of completed windows."""
+    """Use completed windows from one run, in gate order."""
     result = np.empty((len(windows), len(FEATURES)), dtype=np.float64)
     for index, window in enumerate(windows):
         recent = windows[max(0, index - HISTORY_WINDOWS + 1):index + 1]

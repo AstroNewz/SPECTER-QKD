@@ -1,55 +1,86 @@
 # SPECTER-QKD
 
-Adversarial quantum channel simulator with ML-assisted eavesdropper and thermal drift fingerprinting. It benchmarks decoy-state BB84 and entanglement-based E91 over lossy optical links and evaluates simulated quantum random number generators with selected NIST SP 800-22 tests.
+<!-- benchmark:abstract -->
 
-**Ishan Narayan Shukla** · Department of Computer Science & Engineering, IIIT Manipur
+SPECTER-QKD simulates decoy-state BB84 and E91 over fiber and free-space links, fingerprints thermal drift and Eve attacks, and applies four NIST SP 800-22 tests to modeled quantum random number generators. On held-out fiber runs from 10 to 100 km, gradient boosting reached ROC AUC **0.984** compared with **0.607** for a static QBER alarm.
 
-## Reproduce the benchmark
+<!-- /benchmark:abstract -->
 
-From the repository root in an active Python 3.10+ environment, run
+**Ishan Narayan Shukla**, Department of Computer Science & Engineering, IIIT Manipur
 
-```sh
-python -m pip install -r requirements.txt
-python -m pip install -e .
-python -m pytest -q
-python scripts/run_simulation.py --seed 1729
-python scripts/generate_figures.py
+## Architecture
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 26, "rankSpacing": 29, "padding": 8}}}%%
+flowchart TD
+    source["protocols.py<br/>BB84 pulses, E91 pairs"] -->|Traveling photon states| link["channel_models.py<br/>Loss, drift and detection"]
+    eve["adversaries.py<br/>Eve models"] -.->|State or click response| link
+    source -->|Alice data and settings| trace["BB84 and E91 event traces"]
+    link -->|Bob clicks| trace
+    trace --> post["protocols.py<br/>Sifting, CHSH and decoys<br/>Cascade and Toeplitz"]
+    trace -->|Public BB84 telemetry| ml["drift_classifier.py<br/>Causal features and scoring"]
+    post -->|Protocol and key statistics| results["benchmark.py<br/>CSV tables and JSON"]
+    ml -->|Held-out window scores| results
+    qrng["qrng_certifier.py<br/>QRNG and SP 800-22"] -->|P-values and IID bound| results
+    results --> figures["plotting.py<br/>Diagnostic PNGs"]
 ```
 
-The checked-in run uses 262,144 gates per trace and 16,384 gates per telemetry window. Training uses fiber distances from 15 to 95 km in 10 km steps. Evaluation uses independent runs from 10 to 100 km in 10 km steps, with two runs per distance and regime for each protocol. The seed, parameters, and reference package versions are recorded with the results. [Run configuration and metrics](results/summary.json)
+## Run and verify
 
-Both scripts accept `--results-dir`. The figure script reads the saved tables and accepts `--assets-dir` for the 300 DPI PNGs. Use `--help` for run-size and QRNG options.
+Run from the repository root in an active Python 3.10+ environment.
 
-## Seed 1729 results
+```sh
+pip install -r requirements.txt
+pip install -e .
+pytest -q
+python scripts/run_simulation.py --seed 1729 --results-dir results
+python scripts/generate_figures.py --results-dir results --assets-dir assets --readme README.md
+```
 
-### Attack fingerprinting
+```text
+...................                                                      [100%]
+19 passed in 3.90s
+Seed 1729 saved 100 runs per protocol to results.
+Saved figures to assets.
+Rendered benchmark text in README.md.
+```
 
-The static score is disclosed QBER. The gradient-boosted score adds the estimated probabilities of intercept–resend, photon-number splitting (PNS), and detector blinding. The test set contains 1,600 windows from 100 held-out BB84 runs. [Window-level scores](results/classifier_scores.csv)
+The summary records the distance grids, gate and window counts, seed, and package versions. The `--readme` flag rebuilds the abstract, result tables, and figure captions from the saved artifacts. [Run configuration](results/summary.json)
+
+## Benchmark results
+
+<!-- benchmark:results -->
+
+### Eve detection
+
+Seed `1729`. 1,600 held-out windows across 100 BB84 traces. [Window scores](results/classifier_scores.csv)
 
 | Detector | Alarm threshold | ROC AUC | Eve recall | False-positive rate |
 | --- | ---: | ---: | ---: | ---: |
 | Static QBER | 11% | 0.607 | 36.4% | 15.0% |
-| Gradient-boosted fingerprinter | 0.50 | 0.984 | 95.8% | 5.6% |
+| Gradient boosting | 0.50 | 0.984 | 95.8% | 5.6% |
 
-At the static detector's 15.0% false-positive rate, the fingerprinter's ROC gives 99.2% recall. At its fixed threshold, it treated 84 of the 92 thermal windows that crossed the QBER alarm as benign. Five-regime accuracy was 89.8%. [Metrics and confusion matrices](results/summary.json)
+At up to 15.0% false positives, the gradient-boosted ROC gives 99.2% Eve recall. Five-regime accuracy was 89.8%. [Full metrics](results/summary.json)
 
-![ROC and binary confusion matrices for static QBER and gradient boosting](assets/classifier_comparison.png)
+![ROC and fixed-threshold confusion matrices](assets/classifier_comparison.png)
 
-### QKD diagnostics
+*At the marked thresholds, gradient boosting detects 920 Eve windows with 36 false alarms, compared with 349 detections and 96 false alarms for static QBER.*
 
-At 30 km in the first replicate, E91 yielded coincidence-conditioned `|S|` of 2.809 in the quiet regime and 1.235 under intercept–resend. The upper panel uses disclosed, non-vacuum BB84 detections. The lower panel uses separate E91 traces at the same gate cadence. [Protocol runs](results/qkd_runs.csv) · [Window counts](results/time_series.csv)
+### Optical link diagnostics
 
-![Windowed BB84 QBER and E91 CHSH estimates at 30 km](assets/qber_chsh.png)
+![BB84 QBER and E91 CHSH by window](assets/qber_chsh.png)
 
-Pooling the quiet BB84 replicates gave asymptotic estimates of 0.0263 secret bits per emitted gate at 10 km and 0.000197 at 100 km. The blinding regime also gave positive estimates at several distances. Its setting-dependent response violates the characterized-detector assumptions behind the rate formula. [Pooled decoy estimates](results/key_rates.csv)
+*At 30 km, thermal drift triggers the QBER alarm in 4 windows and 16 of 16 intercept-resend windows fall below the local CHSH bound.* [Window data](results/time_series.csv)
 
-![Pooled asymptotic decoy-state BB84 rates and zero-rate cases by fiber distance](assets/secret_key_rate.png)
+![Decoy-state BB84 rate by fiber distance](assets/secret_key_rate.png)
 
-### QRNG verification
+*The quiet-link estimate is 0.0263 secret bits per gate at 10 km and 0.000197 at 100 km.* [Pooled decoy estimates](results/key_rates.csv)
 
-Each source produced 100 seeded streams of 65,536 bits. The four tests use a per-stream significance level of 0.01. The table counts streams clearing all four and reports the median lower confidence bound on IID min-entropy at 99% confidence. [Per-stream results](results/qrng.csv)
+### Randomness tests
 
-| Source or control | Cleared all four tests | Median IID bound (bits/bit) |
+100 streams per source, 65,536 bits per stream. Tests use α = 0.01. The IID lower bound uses 99% confidence. [Per-stream p-values](results/qrng.csv)
+
+| Source or control | Passed all four tests | Median IID bound (bits/bit) |
 | --- | ---: | ---: |
 | Hadamard measurement | 96/100 | 0.9819 |
 | Vacuum quadrature | 96/100 | 0.9816 |
@@ -57,20 +88,17 @@ Each source produced 100 seeded streams of 65,536 bits. The four tests use a per
 | PCG64 | 95/100 | 0.9819 |
 | Alternating LCG low bit | 0/100 | 0.9855 |
 
-All four per-test pass proportions and uniformity checks cleared their thresholds for Hadamard, vacuum, and PCG64. The alternating control's balanced bit counts give it a high IID bound. Runs, DFT, and approximate entropy each rejected every alternating stream. Hardware entropy-source validation requires physical measurements and an assessment of dependence. [Batch statistics](results/summary.json) · [NIST SP 800-90B](https://doi.org/10.6028/NIST.SP.800-90B)
+<!-- /benchmark:results -->
 
-The offline test suite also checks a fixed parity stream from published photon-number measurements. [Fixture and provenance](tests/data/README.md)
+## Measurement choices
 
-## Models and measurement
+- **Held-out runs.** The classifier uses public settings, clicks, and disclosed bits from the current completed window and its recent history. Training and evaluation use different traces and fiber distances. A static alarm uses only the current window's disclosed QBER. [Telemetry](src/specter_qkd/drift_classifier.py)
+- **Optical links.** Fiber loss uses dB/km. Free-space loss combines atmospheric extinction with Gaussian beam capture. Both paths feed the same polarization and detector model with dark counts, hold-off, and random double-click assignment. Select free space with `Channel(path=FreeSpace())`. [Channel models](src/specter_qkd/channel_models.py)
+- **QKD.** BB84 estimates a single-photon yield and error bound from signal, weak-decoy, and vacuum counts. E91 uses matched Z settings for key bits, matched X settings for phase errors, and four setting pairs for CHSH. Both apply Cascade and Toeplitz after public sampling. [Decoy-state analysis](https://doi.org/10.1103/PhysRevA.72.012326) · [E91](https://doi.org/10.1103/PhysRevLett.67.661)
+- **Eve regimes.** Intercept-resend changes the prepared state. Photon-number splitting changes the mix of forwarded photon counts in BB84. The blinding model changes click rates by receiver setting. [Eve models](src/specter_qkd/adversaries.py)
+- **Security assumptions.** CHSH uses observed coincidences and assumes fair sampling. Finite-window estimates fluctuate around the ideal values. The decoy plot uses asymptotic estimates under characterized-detector assumptions, which the setting-selective blinding model violates. A composable key claim requires authentication and finite-key bounds. [Protocol implementation](src/specter_qkd/protocols.py)
+- **Randomness.** Monobit, runs, spectral DFT, and approximate entropy follow NIST SP 800-22 Rev. 1a. The IID confidence bound tracks marginal bias, so an alternating stream can score well on it. The offline tests include parity from published photon counts. Hardware certification requires an entropy-source assessment. [SP 800-22](https://doi.org/10.6028/NIST.SP.800-22r1a) · [SP 800-90B](https://doi.org/10.6028/NIST.SP.800-90B) · [Photon-count fixture](tests/data/README.md)
 
-- The fiber model applies attenuation in dB/km and coupling loss. The free-space model adds atmospheric extinction and finite-aperture capture of a Gaussian beam. Both support time-varying polarization retardance, independent detector dark counts, hold-off, and random assignment of double clicks. Pass `Channel(path=FreeSpace())` to either simulator to change the optical path. [Channel models](src/specter_qkd/channel_models.py)
-- BB84 draws Poisson photon counts at signal, weak-decoy, and vacuum intensities. The rate calculation uses matched-basis gains and disclosed errors to estimate a single-photon yield and error bound. It is an asymptotic plug-in calculation based on observed frequencies. [Ma et al.](https://doi.org/10.1103/PhysRevA.72.012326)
-- E91 uses an ideal singlet source with Alice local and Bob behind the modeled link. The matched Z settings supply sifted bits, the X settings estimate phase errors, and four setting pairs supply CHSH correlations. Coincidence postselection assumes fair sampling. [Ekert](https://doi.org/10.1103/PhysRevLett.67.661)
-- Both protocols discard the public sample, reconcile with Cascade-style parity checks, verify agreement with an independent Toeplitz tag, and subtract the disclosed parity and tag bits from the privacy-amplification budget. The saved results contain counts and agreement indicators. Composable key claims require authenticated signaling, validated detector assumptions, and finite-key bounds. [Protocol implementation](src/specter_qkd/protocols.py)
-- Eve's models cover random-basis measurement and resend, preferential forwarding of multiphoton pulses, and a setting-selective detector response under blinding. E91's ideal source emits a single traveling photon per pair, which leaves the PNS model inactive. Some attack runs also carry thermal excursions. [Eve models](src/specter_qkd/adversaries.py)
-- The classifier uses public settings, registered clicks, and disclosed calibration bits. Features include basis-resolved QBER, basis click bias, and relative weak-decoy gain. Inference uses the current completed window and up to four preceding windows in the same run. Run labels, distance, and undisclosed key bits are withheld from the model. [Telemetry and scoring](src/specter_qkd/drift_classifier.py)
-- The QRNG models sample Hadamard outcomes and digitize Gaussian vacuum quadratures. `assess_stream` accepts binary vectors and reports monobit, runs, spectral DFT, and approximate entropy p-values plus a Clopper–Pearson IID min-entropy bound. [Verifier](src/specter_qkd/qrng_certifier.py) · [NIST SP 800-22 Rev. 1a](https://doi.org/10.6028/NIST.SP.800-22r1a)
+## Citation and license
 
-## License and citation
-
-Released under the MIT license. Use the citation metadata when referring to the simulator or benchmark. [License](LICENSE) · [Citation](CITATION.cff)
+SPECTER-QKD is released under MIT. The photon-count fixture carries the source dataset's CC BY 4.0 license. [Citation](CITATION.cff) · [MIT license](LICENSE) · [Fixture attribution](tests/data/README.md)

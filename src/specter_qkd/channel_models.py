@@ -1,5 +1,3 @@
-"""Polarization transport and gated threshold detection."""
-
 from dataclasses import dataclass
 from math import ceil, expm1, hypot, isfinite
 
@@ -54,7 +52,7 @@ class FreeSpace:
 
 @dataclass(frozen=True)
 class ThermalProfile:
-    """Slow retardance with two optional heating excursions over a trace."""
+    """Retardance wander and two optional heat excursions per trace."""
 
     offset_rad: float = 0.055
     wander_rad: float = 0.105
@@ -80,7 +78,7 @@ def analyzer_overlap(
     output_angle: NDArray[np.float64],
     retardance: NDArray[np.float64],
 ) -> NDArray[np.float64]:
-    """Stokes overlap after a rotation about a fixed birefringence axis."""
+    # retardance is the half-angle in the Jones matrix
     axis_angle = 0.62
     rotation = np.cos(2 * retardance)
     direct = np.cos(2 * (input_angle - output_angle))
@@ -112,7 +110,7 @@ class Detector:
         blinded: NDArray[np.bool_] | None = None,
         double_arrivals: NDArray[np.bool_] | None = None,
     ) -> NDArray[np.int8]:
-        """Record candidate bits, with -1 marking an empty gate."""
+        """Return registered bits or -1 for empty gates."""
         zeros = incident == 0
         ones = incident == 1
         if double_arrivals is not None:

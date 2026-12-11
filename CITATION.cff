@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Cite this software if you use the simulator or its benchmark."
+message: "Cite SPECTER-QKD when using the simulator or benchmark data."
 title: "SPECTER-QKD: Adversarial Quantum Channel Simulator"
 type: software
 authors:

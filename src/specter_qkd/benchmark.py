@@ -1,5 +1,3 @@
-"""Reproducible fiber, fingerprinting and randomness experiments."""
-
 import csv
 import json
 from collections.abc import Iterator

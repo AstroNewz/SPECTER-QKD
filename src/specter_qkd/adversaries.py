@@ -1,5 +1,3 @@
-"""Stochastic Eve models for detector and decoy-state diagnostics."""
-
 from dataclasses import dataclass
 from enum import Enum
 
@@ -53,7 +51,6 @@ def pns_forwarding(
     transmittance: float,
     rng: Generator,
 ) -> tuple[NDArray[np.int64], NDArray[np.float64]]:
-    """Keep one photon from tagged pulses and favor them in forwarding."""
     single = selected & (photons == 1)
     tagged = selected & (photons > 1)
     forwarded = photons.copy()
@@ -73,7 +70,6 @@ def apply_blinding_response(
     single_detection: float,
     rng: Generator,
 ) -> None:
-    """Substitute a setting-selective click response on blinded gates."""
     settings = settings[selected]
     response = single_detection * np.where(settings == 0, 0.90, 0.18)
     clicks = emitted[selected] & (rng.random(settings.size) < response)

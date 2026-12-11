@@ -1,5 +1,3 @@
-"""Decoy BB84, entanglement-based E91, and key post-processing."""
-
 from collections import deque
 from dataclasses import dataclass
 from math import exp, floor, log2
@@ -203,7 +201,7 @@ def simulate_e91(
         ideal_bit = (alice_bit ^ 1) ^ (measurement < (1 - ideal_overlap) / 2)
         apply_blinding_response(incident, bob_setting, blinded, np.ones(gates, dtype=bool),
                                 ideal_bit, single_detection, rng)
-    # Each emitted pair has one traveling photon, so the PNS model has no target.
+    # one traveling photon per ideal singlet
     bob_bit = channel.detector.record(incident, rng, blinded)
     return E91Trace(alice_setting, bob_setting, alice_bit, bob_bit, rng.random(gates) < disclosure)
 
@@ -231,7 +229,7 @@ def estimate_decoy_rate(
     counts: tuple[DecoyCounts, ...], settings: DecoySettings = DecoySettings(),
     reconciliation_efficiency: float = 1.16,
 ) -> DecoyEstimate | None:
-    """Vacuum + weak decoy plug-in estimate using matched-basis gains."""
+    """Vacuum + weak decoy estimate from matched-basis gains (Ma et al.)."""
     signal, weak, vacuum = counts
     if not all(entry.matched for entry in counts) or not signal.disclosed or not weak.disclosed:
         return None
@@ -273,7 +271,6 @@ class Reconciliation:
 def cascade_reconcile(
     alice: ArrayLike, bob: ArrayLike, qber: float, rng: Generator, *, passes: int = 4,
 ) -> Reconciliation:
-    """Check block parity, bisect odd blocks and revisit earlier partitions."""
     a, b = _bit_vector(alice), _bit_vector(bob)
     if a.shape != b.shape or not 0 <= qber <= 1 or passes <= 0:
         raise ValueError("Cascade requires paired bits, a valid QBER and at least one pass")
@@ -317,7 +314,7 @@ def cascade_reconcile(
 
 
 def toeplitz_hash(bits: ArrayLike, diagonals: ArrayLike, length: int) -> NDArray[np.uint8]:
-    """Multiply over GF(2), with matrix entry T[i, j] = seed[n - 1 + i - j]."""
+    """GF(2) product with T[i, j] = seed[n - 1 + i - j]."""
     source, seed = _bit_vector(bits), _bit_vector(diagonals)
     if length < 0 or seed.size != max(0, source.size + length - 1):
         raise ValueError("Toeplitz seed length must equal input length + output length - 1")
@@ -345,7 +342,6 @@ class ProcessedKey:
 def postprocess(
     sifted: SiftedKey, entropy_per_bit: float, rng: Generator, *, verification_bits: int = 32,
 ) -> ProcessedKey:
-    """Discard disclosed bits, verify reconciliation and compress the remainder."""
     if not 0 <= entropy_per_bit <= 1 or verification_bits <= 0:
         raise ValueError("provide an entropy fraction in [0, 1] and a positive tag length")
     alice, bob = sifted.alice[~sifted.disclosed], sifted.bob[~sifted.disclosed]

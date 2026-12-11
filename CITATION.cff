@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Cite this software if you use the simulator or its benchmark."
+title: "SPECTER-QKD: Adversarial Quantum Channel Simulator"
+type: software
+authors:
+  - family-names: Shukla
+    given-names: Ishan Narayan
+    affiliation: Department of Computer Science & Engineering, IIIT Manipur
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/AstroNewz/SPECTER-QKD

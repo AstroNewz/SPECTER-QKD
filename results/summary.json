@@ -1,0 +1,370 @@
+{
+  "settings": {
+    "seed": 1729,
+    "pulses": 262144,
+    "window": 16384,
+    "repeats": 2,
+    "qrng_bits": 65536,
+    "qrng_streams": 100
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.10.3",
+    "pillow": "13.0.0"
+  },
+  "qkd": {
+    "train_distances_km": [
+      15,
+      25,
+      35,
+      45,
+      55,
+      65,
+      75,
+      85,
+      95
+    ],
+    "test_distances_km": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100
+    ],
+    "illustrated_distance_km": 30,
+    "test_runs_per_protocol": 100,
+    "fiber": {
+      "attenuation_db_per_km": 0.2,
+      "coupling_loss_db": 1.0
+    },
+    "detector": {
+      "efficiency": 0.72,
+      "dark_probability": 1.5e-05,
+      "dead_time_s": 4e-08,
+      "gate_hz": 100000000.0
+    },
+    "decoy_settings": {
+      "signal": 0.55,
+      "weak": 0.13,
+      "signal_probability": 0.7,
+      "weak_probability": 0.2
+    },
+    "disclosure_probability": 0.5,
+    "reconciliation_efficiency": 1.16
+  },
+  "classifier": {
+    "static": {
+      "threshold": 0.11,
+      "roc_auc": 0.6071883138020834,
+      "true_positive_rate": 0.36354166666666665,
+      "false_positive_rate": 0.15,
+      "confusion": [
+        [
+          544,
+          96
+        ],
+        [
+          611,
+          349
+        ]
+      ]
+    },
+    "fingerprinter": {
+      "threshold": 0.5,
+      "roc_auc": 0.9837744140625,
+      "true_positive_rate": 0.9583333333333334,
+      "false_positive_rate": 0.05625,
+      "confusion": [
+        [
+          604,
+          36
+        ],
+        [
+          40,
+          920
+        ]
+      ]
+    },
+    "training_windows": 1440,
+    "test_windows": 1600,
+    "history_windows": 5,
+    "fingerprinter_at_static_fpr": {
+      "true_positive_rate": 0.9916666666666667,
+      "false_positive_rate": 0.15
+    },
+    "regimes": [
+      "quiet",
+      "thermal",
+      "intercept_resend",
+      "pns",
+      "blinding"
+    ],
+    "regime_accuracy": 0.898125,
+    "regime_confusion": [
+      [
+        279,
+        27,
+        1,
+        10,
+        3
+      ],
+      [
+        51,
+        247,
+        12,
+        10,
+        0
+      ],
+      [
+        0,
+        18,
+        298,
+        4,
+        0
+      ],
+      [
+        13,
+        7,
+        0,
+        295,
+        5
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        318
+      ]
+    ],
+    "feature_importance": {
+      "qber_smoothed": 0.0014201320370877074,
+      "qber_z": 0.0015045063258235319,
+      "qber_x": 0.0011455160341070612,
+      "qber_basis_gap": 0.0007742784149201752,
+      "calibration_bits": 0.0005546972110669605,
+      "click_rate": 0.0017531838115943043,
+      "basis_click_bias": 0.00232472640088322,
+      "signal_gain": 0.001966590734278226,
+      "weak_gain": 0.00225008845402154,
+      "vacuum_gain": 0.0007489526349061314,
+      "decoy_gain_ratio": 0.0007226758599425445,
+      "recent_qber": 0.12233358300735318,
+      "recent_qber_floor": 0.24607369728409786,
+      "qber_rise": 0.00730222785627576,
+      "recent_basis_click_bias": 0.3050053368628174,
+      "recent_decoy_gain_ratio": 0.29205360195854263,
+      "history_windows": 0.012066205112281875
+    }
+  },
+  "qrng": {
+    "alpha": 0.01,
+    "min_entropy_confidence": 0.99,
+    "pattern_length": 2,
+    "families": {
+      "hadamard": {
+        "streams_passing_all": 96,
+        "minimum_iid_min_entropy": 0.9675177203229419,
+        "median_iid_min_entropy": 0.981878543794467,
+        "tests": {
+          "monobit": {
+            "streams": 100,
+            "passed_streams": 99,
+            "pass_proportion": 0.99,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.7597562788720695,
+            "passed": true
+          },
+          "runs": {
+            "streams": 100,
+            "passed_streams": 100,
+            "pass_proportion": 1.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.14532611574989807,
+            "passed": true
+          },
+          "spectral_dft": {
+            "streams": 100,
+            "passed_streams": 99,
+            "pass_proportion": 0.99,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.12961959133276194,
+            "passed": true
+          },
+          "approximate_entropy": {
+            "streams": 100,
+            "passed_streams": 98,
+            "pass_proportion": 0.98,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.4559371952206619,
+            "passed": true
+          }
+        }
+      },
+      "vacuum": {
+        "streams_passing_all": 96,
+        "minimum_iid_min_entropy": 0.971525941705166,
+        "median_iid_min_entropy": 0.9815959927920652,
+        "tests": {
+          "monobit": {
+            "streams": 100,
+            "passed_streams": 100,
+            "pass_proportion": 1.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.24928389397664902,
+            "passed": true
+          },
+          "runs": {
+            "streams": 100,
+            "passed_streams": 97,
+            "pass_proportion": 0.97,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.3345381516340064,
+            "passed": true
+          },
+          "spectral_dft": {
+            "streams": 100,
+            "passed_streams": 100,
+            "pass_proportion": 1.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.6993125708664081,
+            "passed": true
+          },
+          "approximate_entropy": {
+            "streams": 100,
+            "passed_streams": 99,
+            "pass_proportion": 0.99,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.678685785296075,
+            "passed": true
+          }
+        }
+      },
+      "biased_vacuum": {
+        "streams_passing_all": 0,
+        "minimum_iid_min_entropy": 0.7625266862768287,
+        "median_iid_min_entropy": 0.7760669260267261,
+        "tests": {
+          "monobit": {
+            "streams": 100,
+            "passed_streams": 0,
+            "pass_proportion": 0.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 6.186801032394592e-188,
+            "passed": false
+          },
+          "runs": {
+            "streams": 100,
+            "passed_streams": 0,
+            "pass_proportion": 0.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 6.186801032394592e-188,
+            "passed": false
+          },
+          "spectral_dft": {
+            "streams": 100,
+            "passed_streams": 4,
+            "pass_proportion": 0.04,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 6.186801032394592e-188,
+            "passed": false
+          },
+          "approximate_entropy": {
+            "streams": 100,
+            "passed_streams": 0,
+            "pass_proportion": 0.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 6.186801032394592e-188,
+            "passed": false
+          }
+        }
+      },
+      "pcg64": {
+        "streams_passing_all": 95,
+        "minimum_iid_min_entropy": 0.9653674039336969,
+        "median_iid_min_entropy": 0.9818785464412161,
+        "tests": {
+          "monobit": {
+            "streams": 100,
+            "passed_streams": 98,
+            "pass_proportion": 0.98,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.8831713784241684,
+            "passed": true
+          },
+          "runs": {
+            "streams": 100,
+            "passed_streams": 100,
+            "pass_proportion": 1.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.11538658258886127,
+            "passed": true
+          },
+          "spectral_dft": {
+            "streams": 100,
+            "passed_streams": 99,
+            "pass_proportion": 0.99,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.4372741889138671,
+            "passed": true
+          },
+          "approximate_entropy": {
+            "streams": 100,
+            "passed_streams": 97,
+            "pass_proportion": 0.97,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 0.9834529512295069,
+            "passed": true
+          }
+        }
+      },
+      "lcg_low_bit": {
+        "streams_passing_all": 0,
+        "minimum_iid_min_entropy": 0.9855350122957274,
+        "median_iid_min_entropy": 0.9855350122957274,
+        "tests": {
+          "monobit": {
+            "streams": 100,
+            "passed_streams": 100,
+            "pass_proportion": 1.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 6.186801032394592e-188,
+            "passed": false
+          },
+          "runs": {
+            "streams": 100,
+            "passed_streams": 0,
+            "pass_proportion": 0.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 6.186801032394592e-188,
+            "passed": false
+          },
+          "spectral_dft": {
+            "streams": 100,
+            "passed_streams": 0,
+            "pass_proportion": 0.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 6.186801032394592e-188,
+            "passed": false
+          },
+          "approximate_entropy": {
+            "streams": 100,
+            "passed_streams": 0,
+            "pass_proportion": 0.0,
+            "minimum_pass_proportion": 0.9601503768868014,
+            "uniformity_p": 6.186801032394592e-188,
+            "passed": false
+          }
+        }
+      }
+    }
+  }
+}

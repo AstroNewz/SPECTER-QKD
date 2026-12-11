@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specter-qkd"
+version = "0.1.0"
+description = "Seeded quantum channel and physical-layer anomaly benchmark"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ishan Narayan Shukla" }]
+dependencies = [
+    "numpy>=2.2",
+    "scipy>=1.15",
+    "scikit-learn>=1.6",
+    "matplotlib>=3.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.3"]
+
+[project.urls]
+Repository = "https://github.com/AstroNewz/SPECTER-QKD"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
